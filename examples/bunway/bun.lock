@@ -6,7 +6,7 @@
       "dependencies": {
         "@graphql-tools/schema": "^11.0.10",
         "bunway": "^1.1.0",
-        "graphql": "^16.15.0",
+        "graphql": "^17.1.0",
         "graphql-upload-ts": "file:../../",
         "graphql-yoga": "^6.2.0",
       },
@@ -554,9 +554,9 @@
 
     "graceful-fs": ["graceful-fs@4.2.10", "", {}, "sha512-9ByhssR2fPVsNZj478qUUbKfmL0+t5BDVyjShtyZZLiK7ZDAArFFfopyOTj0M05wE2tJPisA4iTnnXl2YoPvOA=="],
 
-    "graphql": ["graphql@16.15.0", "", {}, "sha512-32kz9FecohDiC/tgcViwnRXM7HFBVTPiW7pHO+DikKOI5KjhU/jNULOReXsrFqt2WAYbE9xFXsTffJw6iTO8qw=="],
+    "graphql": ["graphql@17.1.0", "", {}, "sha512-JKCOa7rSQNrket/JFhuua86hljUO+IIpyUHfKxlKD6FEfbrLX8jc1FDrA0KPKI+s8OspBCF/5npYccAICHXPpQ=="],
 
-    "graphql-upload-ts": ["graphql-upload-ts@file:../..", { "dependencies": { "busboy": "^1.6.0", "http-errors": "^2.0.1", "object-path": "^0.11.8" }, "devDependencies": { "@biomejs/biome": "^2.6.11", "@rollup/plugin-commonjs": "^29.1.2", "@rollup/plugin-json": "^6.2.0", "@rollup/plugin-node-resolve": "^16.1.0", "@semantic-release/commit-analyzer": "^14.0.0", "@semantic-release/github": "^13.0.2", "@semantic-release/npm": "^14.0.1", "@semantic-release/release-notes-generator": "^15.0.1", "@types/bun": "^1.5.0", "@types/busboy": "1.5.5", "@types/express": "5.0.6", "@types/koa": "3.0.6", "@types/node": "26.6.12", "@types/object-path": "0.11.4", "conventional-changelog-conventionalcommits": "^10.4.2", "esbuild": "^0.28.2", "express": "5.3.0", "form-data": "4.0.7", "form-data-encoder": "^4.1.0", "graphql": "16.15.0", "husky": "9.1.7", "koa": "3.3.1", "lint-staged": "17.7.0", "node-fetch": "^3.3.2", "rollup": "^5.1.0", "rollup-plugin-esbuild": "^6.2.1", "semantic-release": "^26.0.3", "typescript": "7.1.2" }, "peerDependencies": { "graphql": ">=0.13.1" }, "hasInstallScript": true }],
+    "graphql-upload-ts": ["graphql-upload-ts@file:../..", { "dependencies": { "busboy": "^1.6.0", "http-errors": "^2.0.1", "object-path": "^0.11.8" }, "devDependencies": { "@biomejs/biome": "^2.6.11", "@rollup/plugin-commonjs": "^29.1.2", "@rollup/plugin-json": "^6.2.0", "@rollup/plugin-node-resolve": "^16.1.0", "@semantic-release/commit-analyzer": "^14.0.0", "@semantic-release/github": "^13.0.2", "@semantic-release/npm": "^14.0.1", "@semantic-release/release-notes-generator": "^15.0.1", "@types/bun": "^1.5.0", "@types/busboy": "1.5.5", "@types/express": "5.0.6", "@types/koa": "3.0.6", "@types/node": "26.6.12", "@types/object-path": "0.11.4", "conventional-changelog-conventionalcommits": "^10.4.2", "esbuild": "^0.28.2", "express": "5.3.0", "form-data": "4.0.7", "form-data-encoder": "^4.1.0", "graphql": "17.1.0", "husky": "9.1.7", "koa": "3.3.1", "lint-staged": "17.7.0", "node-fetch": "^3.3.2", "rollup": "^5.1.0", "rollup-plugin-esbuild": "^6.2.1", "semantic-release": "^26.0.3", "typescript": "7.1.2" }, "peerDependencies": { "graphql": ">=0.13.1" }, "hasInstallScript": true }],
 
     "graphql-yoga": ["graphql-yoga@6.2.0", "", { "dependencies": { "@envelop/core": "^6.0.2", "@envelop/instrumentation": "^2.0.1", "@graphql-hive/logger": "^1.1.1", "@graphql-tools/executor": "^4.1.2", "@graphql-tools/schema": "^11.0.0", "@graphql-tools/utils": "^13.1.1", "@graphql-yoga/subscription": "^6.0.0", "@whatwg-node/fetch": "^0.12.0", "@whatwg-node/promise-helpers": "^2.0.2", "@whatwg-node/server": "^0.13.3", "lru-cache": "^10.0.0", "tslib": "^2.8.1" }, "peerDependencies": { "graphql": "^16.0.0 || ^17.0.0" } }, "sha512-JDMY7nMB2qzFcdU+dRMMaMRjl9leYoIqR31R4KJrYSQYKTuHYWZBbSCrdYuQ+fehBuoorRGxZGrv81iqFZZUzA=="],
 

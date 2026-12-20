@@ -123,7 +123,7 @@
     "check": "biome check --write",
     "clean": "rm -rf dist coverage *.tsbuildinfo",
     "dev": "rollup -c rollup.config.cjs --watch",
-    "example:apollo": "cd examples/apollo && tsc -p . && node ./dist/examples/apollo/index.js",
+    "example:apollo": "cd examples/apollo && tsc -p . && node ./dist/index.js",
     "example:express": "cd examples/express && tsc -p . && node ./dist/examples/express/graphql-http.js",
     "format": "biome format --write",
     "lint": "biome check",

@@ -1,6 +1,6 @@
 ## Apollo Server GraphQL Upload Example
 
-This example shows how to use `graphql-upload-ts` with [Apollo Server](https://www.apollographql.com/docs/apollo-server/) v4.
+This example shows how to use `graphql-upload-ts` with [Apollo Server](https://www.apollographql.com/docs/apollo-server/) v6.
 
 ### Usage
 
@@ -31,7 +31,7 @@ bun run start
 
 ### Key Features
 
-- ✅ Apollo Server v4 with Express integration
+- ✅ Apollo Server v6 with Express integration
 - ✅ File upload validation (only accepts PNG images)
 - ✅ Proper multipart form data handling
 - ✅ TypeScript support with strict typing
