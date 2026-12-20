@@ -34,7 +34,7 @@
 - [Quick Start](#-quick-start)
 - [Complete Examples](#-complete-examples)
   - [Manual Schema Construction](#manual-schema-construction-with-graphqljs)
-  - [Express + Apollo Server](#express--apollo-server-v4)
+  - [Express + Apollo Server](#express--apollo-server)
   - [Koa + Apollo Server](#koa--apollo-server)
   - [Express + GraphQL Yoga](#express--graphql-yoga)
   - [NestJS Integration](#nestjs-integration)
@@ -232,17 +232,17 @@ const schema = new GraphQLSchema({
 
 </details>
 
-### Express + Apollo Server v4
+### Express + Apollo Server
 
 <details>
 <summary>Click to expand example</summary>
 
-Complete setup with Apollo Server v4 and Express:
+Complete setup with Apollo Server 6 and Express 5 (`@as-integrations/express5`):
 
 ```typescript
 import express from 'express';
 import { ApolloServer } from '@apollo/server';
-import { expressMiddleware } from '@apollo/server/express4';
+import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
 import { graphqlUploadExpress, GraphQLUpload } from 'graphql-upload-ts';
 import { createServer } from 'http';
@@ -863,7 +863,7 @@ export class PostResolver {
 import 'reflect-metadata';
 import express from 'express';
 import { ApolloServer } from '@apollo/server';
-import { expressMiddleware } from '@apollo/server/express4';
+import { expressMiddleware } from '@as-integrations/express5';
 import { buildSchema } from 'type-graphql';
 import { graphqlUploadExpress } from 'graphql-upload-ts';
 import { PostResolver } from './resolver';
