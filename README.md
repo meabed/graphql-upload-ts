@@ -60,7 +60,7 @@ bun add graphql-upload-ts graphql
 
 ### Requirements
 
-- Node.js >= 16 or Bun >= 1.3.13
+- Node.js >= 22 or Bun >= 1.3.13
 - GraphQL 16 or 17 (both tested in CI; the peer range stays `>=0.13.1`)
 
 ### Build System
@@ -1354,10 +1354,10 @@ import { graphqlUploadExpress, GraphQLUpload } from 'graphql-upload-ts';
 
 Main differences:
 - Full TypeScript support with strict types
-- CommonJS build for maximum compatibility
+- CommonJS and ESM builds
 - Built-in validation utilities
 - Custom error classes
-- Modern Node.js features (16+)
+- Modern Node.js features (22+)
 
 ### Important Notes
 
@@ -1404,10 +1404,9 @@ npm run typecheck
 #### Build Configuration
 
 The project uses:
-- **Rollup** - For bundling the TypeScript source into CommonJS format
+- **Rollup + esbuild** - For bundling the TypeScript source into CommonJS and ESM; `tsc` emits the type declarations
 - **Biome** - For linting and formatting (replacing ESLint and Prettier)
-- **Jest** - For coverage-focused Node.js test runs
-- **Bun test** - For native Bun runtime verification
+- **Bun test** - For the test suite
 - **TypeScript** - With strict mode enabled for type safety
 
 ## 📄 License
