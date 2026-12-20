@@ -1,6 +1,5 @@
 const { readFileSync } = require('fs');
 const esbuild = require('rollup-plugin-esbuild').default;
-const typescript = require('@rollup/plugin-typescript');
 const json = require('@rollup/plugin-json');
 const resolve = require('@rollup/plugin-node-resolve');
 const commonjs = require('@rollup/plugin-commonjs');
@@ -55,31 +54,6 @@ const codePlugins = () => [
   }),
 ];
 
-// Single declaration pass for the whole src tree — emitted alongside the
-// bundles so each public entry has its matching `.d.ts`.
-const declarationConfig = {
-  input: 'src/index.ts',
-  output: {
-    dir: 'dist',
-    format: 'es',
-    sourcemap: true,
-  },
-  external,
-  plugins: [
-    typescript({
-      tsconfig: './tsconfig.json',
-      declaration: true,
-      declarationDir: './dist',
-      emitDeclarationOnly: true,
-      rootDir: './src',
-      exclude: ['**/*.test.ts', '**/*.spec.ts', '__tests__/**/*'],
-      compilerOptions: {
-        module: 'esnext',
-      },
-    }),
-  ],
-};
-
 const bundles = entries.flatMap((name) => [
   {
     input: `src/${name}.ts`,
@@ -104,4 +78,6 @@ const bundles = entries.flatMap((name) => [
   },
 ]);
 
-module.exports = [...bundles, declarationConfig];
+// Declarations come from `tsc -p tsconfig.build.json` (see the build script):
+// TypeScript 7 has no JS compiler API for a rollup declaration plugin.
+module.exports = bundles;
