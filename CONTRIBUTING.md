@@ -17,8 +17,8 @@ bun install
 
 ## Local Checks
 
-CI (`.github/workflows/validate.yml`) runs these on Node 22, 24 and 26 with the locked graphql 16, and once more
-on Node 22 with graphql 17 installed over the lockfile:
+CI (`.github/workflows/validate.yml`) runs these on Node 22, 24 and 26 with the locked graphql 17, and once more
+on Node 22 with graphql 16 installed over the lockfile:
 
 ```bash
 bun run lint        # Biome
@@ -28,7 +28,7 @@ bun run build       # rollup (CJS + ESM) and tsc declarations into dist/
 bun run test:dist   # type-checks and runs scripts/dist-consumer against dist/ as ESM and CJS
 ```
 
-To try graphql 17 locally without changing `package.json` or `bun.lock`: `bun add --dev --no-save graphql@^17`, run
+To try graphql 16 locally without changing `package.json` or `bun.lock`: `bun add --dev --no-save graphql@^16`, run
 the checks, then `bun install` to go back to the locked version.
 
 `bun run lint:fix` applies Biome fixes, `bun run format` formats, and `bun run test:coverage` reports coverage.

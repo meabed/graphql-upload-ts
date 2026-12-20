@@ -56,13 +56,13 @@ jobs:
       node-version: ${{ matrix.node-version }}
       run-build: true
 
-  # The default jobs run the locked graphql 16 devDependency; this one swaps in graphql 17 so both supported majors
-  # stay tested. Node 22 is the floor graphql 17 and this package share.
-  validate-graphql-17:
-    name: Validate (graphql 17)
+  # The default jobs run the locked graphql 17 devDependency; this one swaps in graphql 16 so both supported majors
+  # stay tested. Node 22 is the engines.node floor.
+  validate-graphql-16:
+    name: Validate (graphql 16)
     if: github.event.pull_request.draft == false || github.event_name != 'pull_request'
     uses: ./.github/workflows/validate.yml
     with:
       node-version: '22'
-      graphql-version: '^17'
+      graphql-version: '^16'
       run-build: true

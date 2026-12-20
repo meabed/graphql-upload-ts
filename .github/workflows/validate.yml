@@ -19,7 +19,7 @@ on:
         type: boolean
         default: true
       graphql-version:
-        description: 'graphql range to install over the lockfile (e.g. ^17). Empty keeps the locked devDependency.'
+        description: 'graphql range to install over the lockfile (e.g. ^16). Empty keeps the locked devDependency.'
         required: false
         type: string
         default: ''
