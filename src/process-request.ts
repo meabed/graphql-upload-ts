@@ -254,7 +254,8 @@ export async function processRequest<T = GraphQLOperation | GraphQLOperation[]>(
 
       const file: FileUpload = {
         fieldName,
-        filename,
+        // busboy leaves `filename` undefined for an `application/octet-stream` part without one.
+        filename: filename ?? '',
         mimetype,
         encoding,
         createReadStream(options?: ReadStreamOptions) {

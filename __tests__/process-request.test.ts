@@ -86,6 +86,51 @@ describe('processRequest', () => {
     }
   });
 
+  it('`processRequest` with an `application/octet-stream` file part without a file name.', async () => {
+    let serverError: unknown;
+
+    const server = createServer(async (request, response) => {
+      try {
+        const operation = await processRequest(request, response);
+
+        const ops = operation as GraphQLOperation;
+        ok(ops.variables?.file instanceof Upload);
+
+        const upload = await ops.variables?.file.promise;
+
+        strictEqual(upload.filename, '');
+        strictEqual(upload.mimetype, 'application/octet-stream');
+        strictEqual(await text(upload.createReadStream()), 'a');
+      } catch (error) {
+        serverError = error;
+      } finally {
+        response.end();
+      }
+    });
+
+    const { port, close } = await listen(server);
+
+    try {
+      const boundary = 'graphql-upload-ts-boundary';
+      const body = [
+        `--${boundary}\r\nContent-Disposition: form-data; name="operations"\r\n\r\n${JSON.stringify({ variables: { file: null } })}\r\n`,
+        `--${boundary}\r\nContent-Disposition: form-data; name="map"\r\n\r\n${JSON.stringify({ 1: ['variables.file'] })}\r\n`,
+        `--${boundary}\r\nContent-Disposition: form-data; name="1"\r\nContent-Type: application/octet-stream\r\n\r\na\r\n`,
+        `--${boundary}--\r\n`,
+      ].join('');
+
+      await fetch(`http://localhost:${port}`, {
+        method: 'POST',
+        body,
+        headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}` },
+      });
+
+      if (serverError) throw serverError;
+    } finally {
+      close();
+    }
+  });
+
   it('`processRequest` with a single file, default `createReadStream` options, file name chars non `latin1`.', async () => {
     const fileName = '你好.txt';
 
