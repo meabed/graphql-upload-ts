@@ -61,7 +61,7 @@ bun add graphql-upload-ts graphql
 ### Requirements
 
 - Node.js >= 16 or Bun >= 1.3.13
-- GraphQL >= 0.13.1
+- GraphQL 16 or 17 (both tested in CI; the peer range stays `>=0.13.1`)
 
 ### Build System
 
