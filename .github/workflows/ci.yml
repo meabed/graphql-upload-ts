@@ -36,9 +36,10 @@ permissions:
   contents: read
 
 jobs:
-  # Matrix on the two currently-supported LTS Node lines:
+  # Matrix on the currently-supported LTS Node lines:
   #   - 22 (Maintenance LTS until 2027-04-30) — also the engines.node floor
-  #   - 24 (Active LTS until 2026-10-20, then Maintenance until 2028-04-30)
+  #   - 24 (Maintenance LTS until 2028-04-30)
+  #   - 26 (Active LTS) — the release pipeline's Node (semantic-release 26 needs >= 26.13)
   #
   # Node 18 (EOL 2025-04-30) and Node 20 (EOL 2026-04-30) are deliberately
   # NOT tested — running on EOL Node is a security liability and surfaces
@@ -49,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: ['22', '24']
+        node-version: ['22', '24', '26']
     uses: ./.github/workflows/validate.yml
     with:
       node-version: ${{ matrix.node-version }}

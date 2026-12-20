@@ -5,15 +5,15 @@
     "upload:error": "./upload.sh http://localhost:4000/graphql test.jpg"
   },
   "dependencies": {
-    "@graphql-tools/schema": "^10.1.5",
+    "@graphql-tools/schema": "^11.0.10",
     "bunway": "^1.1.0",
     "graphql": "^16.15.0",
     "graphql-upload-ts": "file:../../",
-    "graphql-yoga": "^5.24.6"
+    "graphql-yoga": "^6.2.0"
   },
   "devDependencies": {
-    "@types/node": "^25.9.13",
+    "@types/node": "^26.6.12",
     "bun-types": "^1.5.0",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   }
 }

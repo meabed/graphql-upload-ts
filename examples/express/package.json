@@ -7,18 +7,18 @@
     "upload:sucess": "./upload.sh http://localhost:4000/graphql test.png"
   },
   "dependencies": {
-    "@graphql-tools/schema": "^10.0.25",
+    "@graphql-tools/schema": "^11.0.10",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "graphql": "^16.11.0",
     "graphql-http": "^1.22.4",
     "graphql-upload-ts": "file:../../",
-    "graphql-yoga": "^5.15.1"
+    "graphql-yoga": "^6.2.0"
   },
   "devDependencies": {
     "@types/cors": "2.8.19",
     "@types/express": "~5.0.3",
-    "@types/node": "^24.3.0",
-    "typescript": "^5.9.2"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }
