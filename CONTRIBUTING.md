@@ -6,58 +6,32 @@ Pull requests are welcome. Please include tests with behavior changes whenever p
 
 ### Requirements
 
-- Node.js >= 16 or Bun >= 1.3.13
-- npm 7+, Yarn 1.x, or Bun
+- Bun >= 1.3 (the repo pins `bun@1.5.0` in `packageManager`)
+- Node.js >= 22 (the release workflow runs on Node 26, which semantic-release 26 requires)
 
 ### Install Dependencies
 
 ```bash
-npm install
-# or
-yarn install
-# or
 bun install
 ```
 
 ## Local Checks
 
-### Jest and Node.js
+CI (`.github/workflows/validate.yml`) runs these on Node 22, 24 and 26:
 
 ```bash
-npm test
-npm run build
-npm run lint
-npm run format
-npm run typecheck
-npm run validate
+bun run lint        # Biome
+bun run typecheck   # tsc for src and tests
+bun run test        # bun test
+bun run build       # rollup (CJS + ESM) and tsc declarations into dist/
 ```
 
-### Bun
-
-```bash
-bun run test:bun
-bun run build
-bun run lint
-bun run format
-bun run typecheck
-bun run validate:bun
-```
+`bun run lint:fix` applies Biome fixes, `bun run format` formats, and `bun run test:coverage` reports coverage.
 
 ## Examples
 
-The example apps have their own package manifests under `examples/apollo` and `examples/express`.
-
-```bash
-cd examples/apollo
-bun install
-bun run start
-```
-
-```bash
-cd examples/express
-bun install
-bun run start:graphql-http
-```
+`examples/apollo`, `examples/express` and `examples/bunway` have their own package manifests and install
+`graphql-upload-ts` from the repo root (run `bun run build` first). Each example's `readme.md` has its commands.
 
 ## Branching
 
@@ -65,12 +39,19 @@ bun run start:graphql-http
 - Avoid opening pull requests directly against `master`.
 - Use a descriptive branch name such as `feature/file-upload-validation` or `42-fix-bun-tests`.
 
-## Releases
+## Commits and Releases
 
-- Run `yarn changeset` for release-relevant changes to `src/` or published package metadata.
-- Releases are only allowed from `develop` and `master`.
-- `develop` versions and publishes directly to the `beta` dist-tag after merges land on `develop`.
-- `master` versions and publishes directly to the `latest` dist-tag after merges land on `master`.
-- npm's `latest` dist-tag is the source of truth for the stable base version before any new release increment is calculated.
-- The release workflow does not open release PRs; it writes the release version commit back to the branch that triggered it.
-- The release workflow repairs the expected dist-tag on every run, so `develop` stays mapped to `beta` and `master` stays mapped to `latest`.
+Releases are cut by [semantic-release](https://semantic-release.gitbook.io/) in `.github/workflows/release.yml`
+from the commit messages, using the rules in `.releaserc.json`:
+
+- `feat` releases a minor; `fix`, `perf`, `refactor` and `revert` release a patch; a breaking change releases a major.
+- `docs`, `style`, `test`, `build`, `ci` and `chore` release nothing.
+
+Write commit messages in that format (`fix(process-request): …`), and pick the type by what a user of the package
+sees: tooling and dependency updates are `chore`, `build` or `ci`.
+
+- A push to `develop` publishes a prerelease to the `beta` dist-tag.
+- A push to `master` publishes to the `latest` dist-tag.
+- semantic-release tags the commit, publishes to npm with provenance and creates the GitHub release.
+- `bun run release:local <version>` publishes from a local machine when CI is unavailable (see
+  `scripts/release-local.mjs`).
