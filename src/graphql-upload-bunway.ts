@@ -64,7 +64,11 @@ export interface BunResponseLike {
 
 export type BunwayNextFunction = (err?: unknown) => void;
 
-export type BunwayHandler = (req: BunRequestLike, res: BunResponseLike, next: BunwayNextFunction) => void;
+export type BunwayHandler = (
+  req: BunRequestLike,
+  res: BunResponseLike,
+  next: BunwayNextFunction
+) => void | Promise<void>;
 
 type ProcessRequestFn = <T = GraphQLOperation | GraphQLOperation[]>(
   req: IncomingReq,
@@ -103,93 +107,90 @@ export interface GraphqlUploadBunwayOptions extends UploadOptions {
 export function graphqlUploadBunway(options: GraphqlUploadBunwayOptions = {}): BunwayHandler {
   const { processRequest = defaultProcessRequest, ...uploadOptions } = options;
 
-  return function graphqlUploadBunwayMiddleware(
+  // Async so Bunway awaits it: Bunway ends the request with an empty 200 when a middleware returns without a
+  // promise and calls `next()` later.
+  return async function graphqlUploadBunwayMiddleware(
     req: BunRequestLike,
     res: BunResponseLike,
     next: BunwayNextFunction
-  ): void {
+  ): Promise<void> {
     const contentType = (req.original.headers.get('content-type') ?? '').toLowerCase();
     if (!contentType.startsWith('multipart/')) {
       next();
       return;
     }
 
-    // Kick off the async flow in a detached promise so we can keep the
-    // middleware's synchronous signature (matches every other graphql-upload-ts
-    // middleware).
-    void (async () => {
-      let rawBody: Uint8Array;
-      try {
-        rawBody = await req.rawBody();
-      } catch (err) {
-        next(err);
-        return;
+    let rawBody: Uint8Array;
+    try {
+      rawBody = await req.rawBody();
+    } catch (err) {
+      next(err);
+      return;
+    }
+
+    // Plain headers record for busboy (it iterates `req.headers` as an
+    // object). Bunway/Fetch `Headers` expose `get` + `forEach`, not
+    // object-property access, so we materialize a record up-front.
+    const headers: Record<string, string> = {};
+    req.original.headers.forEach((value, key) => {
+      headers[key] = value;
+    });
+
+    // Readable that yields the captured bytes. busboy pipes it; nothing
+    // else should attach data/end listeners first, or it will switch to
+    // flowing mode and the parser will see an empty stream.
+    const nodeReadable = Readable.from([Buffer.from(rawBody)]);
+
+    const shimReq = nodeReadable as unknown as IncomingMessage & { body: unknown };
+    (shimReq as unknown as { headers: Record<string, string> }).headers = headers;
+    (shimReq as unknown as { url: string }).url = req.original.url;
+    (shimReq as unknown as { method: string }).method = req.original.method;
+    shimReq.body = null;
+
+    // Bunway's BunResponse has no EventEmitter surface. Install a minimal
+    // `.once` / `.on` backed by an internal EventEmitter so graphql-upload
+    // can register its capacitor cleanup listeners, and fire 'close' when
+    // `res.end()` runs.
+    const resEmitter = new EventEmitter();
+    const hadOnce = typeof res.once === 'function';
+    if (!hadOnce) {
+      (res as unknown as { once: BunResponseLike['once'] }).once = ((
+        event: string,
+        listener: (...args: unknown[]) => void
+      ) => {
+        resEmitter.once(event, listener);
+        return res;
+      }) as BunResponseLike['once'];
+      (res as unknown as { on: BunResponseLike['on'] }).on = ((
+        event: string,
+        listener: (...args: unknown[]) => void
+      ) => {
+        resEmitter.on(event, listener);
+        return res;
+      }) as BunResponseLike['on'];
+      const originalEnd = res.end.bind(res) as BunResponseLike['end'];
+      res.end = ((...args: Parameters<BunResponseLike['end']>) => {
+        const ret = originalEnd(...args);
+        resEmitter.emit('close');
+        return ret;
+      }) as BunResponseLike['end'];
+    }
+
+    try {
+      const body = await processRequest(
+        shimReq as unknown as IncomingReq,
+        res as unknown as Pick<ServerResponse, 'once'>,
+        uploadOptions
+      );
+      req.body = body;
+      shimReq.body = body;
+      next();
+    } catch (err) {
+      const httpErr = err as HttpError | Error;
+      if ('status' in httpErr && 'expose' in httpErr && (httpErr as HttpError).expose) {
+        res.status((httpErr as HttpError).status);
       }
-
-      // Plain headers record for busboy (it iterates `req.headers` as an
-      // object). Bunway/Fetch `Headers` expose `get` + `forEach`, not
-      // object-property access, so we materialize a record up-front.
-      const headers: Record<string, string> = {};
-      req.original.headers.forEach((value, key) => {
-        headers[key] = value;
-      });
-
-      // Readable that yields the captured bytes. busboy pipes it; nothing
-      // else should attach data/end listeners first, or it will switch to
-      // flowing mode and the parser will see an empty stream.
-      const nodeReadable = Readable.from([Buffer.from(rawBody)]);
-
-      const shimReq = nodeReadable as unknown as IncomingMessage & { body: unknown };
-      (shimReq as unknown as { headers: Record<string, string> }).headers = headers;
-      (shimReq as unknown as { url: string }).url = req.original.url;
-      (shimReq as unknown as { method: string }).method = req.original.method;
-      shimReq.body = null;
-
-      // Bunway's BunResponse has no EventEmitter surface. Install a minimal
-      // `.once` / `.on` backed by an internal EventEmitter so graphql-upload
-      // can register its capacitor cleanup listeners, and fire 'close' when
-      // `res.end()` runs.
-      const resEmitter = new EventEmitter();
-      const hadOnce = typeof res.once === 'function';
-      if (!hadOnce) {
-        (res as unknown as { once: BunResponseLike['once'] }).once = ((
-          event: string,
-          listener: (...args: unknown[]) => void
-        ) => {
-          resEmitter.once(event, listener);
-          return res;
-        }) as BunResponseLike['once'];
-        (res as unknown as { on: BunResponseLike['on'] }).on = ((
-          event: string,
-          listener: (...args: unknown[]) => void
-        ) => {
-          resEmitter.on(event, listener);
-          return res;
-        }) as BunResponseLike['on'];
-        const originalEnd = res.end.bind(res) as BunResponseLike['end'];
-        res.end = ((...args: Parameters<BunResponseLike['end']>) => {
-          const ret = originalEnd(...args);
-          resEmitter.emit('close');
-          return ret;
-        }) as BunResponseLike['end'];
-      }
-
-      try {
-        const body = await processRequest(
-          shimReq as unknown as IncomingReq,
-          res as unknown as Pick<ServerResponse, 'once'>,
-          uploadOptions
-        );
-        req.body = body;
-        shimReq.body = body;
-        next();
-      } catch (err) {
-        const httpErr = err as HttpError | Error;
-        if ('status' in httpErr && 'expose' in httpErr && (httpErr as HttpError).expose) {
-          res.status((httpErr as HttpError).status);
-        }
-        next(err);
-      }
-    })();
+      next(err);
+    }
   };
 }
