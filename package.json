@@ -137,6 +137,7 @@
     "test:coverage": "bun test --coverage --timeout 30000",
     "test:watch": "bun test --watch --timeout 30000",
     "test-ci": "bun run test",
+    "test:dist": "rm -rf scripts/dist-consumer/out && tsc -p scripts/dist-consumer && node scripts/dist-consumer/out/consumer.mjs && node scripts/dist-consumer/out/consumer.cjs",
     "typecheck": "tsc --pretty --skipLibCheck --noEmit && tsc --project tsconfig.test.json --pretty --skipLibCheck --noEmit"
   },
   "lint-staged": {

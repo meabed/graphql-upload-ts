@@ -18,13 +18,18 @@ on:
         required: false
         type: boolean
         default: true
+      graphql-version:
+        description: 'graphql range to install over the lockfile (e.g. ^17). Empty keeps the locked devDependency.'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 jobs:
   validate:
-    name: Validate (Node ${{ inputs.node-version }})
+    name: Validate (Node ${{ inputs.node-version }}${{ inputs.graphql-version && format(', graphql {0}', inputs.graphql-version) || '' }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -56,6 +61,11 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # --no-save swaps graphql in node_modules only; package.json and bun.lock stay as committed.
+      - name: Install graphql ${{ inputs.graphql-version }}
+        if: inputs.graphql-version != ''
+        run: bun add --dev --no-save "graphql@${{ inputs.graphql-version }}"
+
       - name: Lint (Biome)
         run: bun run lint
 
@@ -68,3 +78,7 @@ jobs:
       - name: Build
         if: inputs.run-build
         run: bun run build
+
+      - name: Check dist as a consumer (ESM + CJS)
+        if: inputs.run-build
+        run: bun run test:dist
