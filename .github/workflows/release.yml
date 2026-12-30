@@ -50,7 +50,7 @@ jobs:
     permissions:
       # contents: write — semantic-release pushes tags and version-bump commits
       # issues / pull-requests: write — semantic-release-github comments on released PRs/issues
-      # id-token: write — required for npm provenance (sigstore attestations)
+      # id-token: write — npm trusted publishing (OIDC) + provenance attestations
       contents: write
       issues: write
       pull-requests: write
@@ -95,7 +95,7 @@ jobs:
         id: semantic_release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # No NPM_TOKEN: npm trusted publishing (OIDC via id-token: write) authenticates the publish.
           GIT_AUTHOR_NAME: Mohamed Meabed
           GIT_AUTHOR_EMAIL: mo@meabed.com
           GIT_COMMITTER_NAME: Mohamed Meabed
