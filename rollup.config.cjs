@@ -54,29 +54,27 @@ const codePlugins = () => [
   }),
 ];
 
-const bundles = entries.flatMap((name) => [
-  {
-    input: `src/${name}.ts`,
-    output: {
-      file: `dist/${name}.js`,
-      format: 'cjs',
-      sourcemap: true,
-      exports: 'named',
-    },
-    external,
-    plugins: codePlugins(),
+const input = Object.fromEntries(entries.map((name) => [name, `src/${name}.ts`]));
+
+// One build per format, so that all entry points share one copy of each module. Separate builds gave every entry its
+// own `Upload` class, and an upload from `graphql-upload-ts/graphql-upload-koa` failed the `instanceof Upload` check
+// of `GraphQLUpload` from the main entry.
+const bundles = [
+  { format: 'cjs', extension: 'js' },
+  { format: 'esm', extension: 'mjs' },
+].map(({ format, extension }) => ({
+  input,
+  output: {
+    dir: 'dist',
+    format,
+    sourcemap: true,
+    exports: 'named',
+    entryFileNames: `[name].${extension}`,
+    chunkFileNames: `shared/[name]-[hash].${extension}`,
   },
-  {
-    input: `src/${name}.ts`,
-    output: {
-      file: `dist/${name}.mjs`,
-      format: 'esm',
-      sourcemap: true,
-    },
-    external,
-    plugins: codePlugins(),
-  },
-]);
+  external,
+  plugins: codePlugins(),
+}));
 
 // Declarations come from `tsc -p tsconfig.build.json` (see the build script):
 // TypeScript 7 has no JS compiler API for a rollup declaration plugin.
