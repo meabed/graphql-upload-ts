@@ -20,6 +20,8 @@ import {
   Upload,
   WriteStream,
 } from 'graphql-upload-ts';
+import { processRequest as processRequestFromSubpath } from 'graphql-upload-ts/process-request';
+import { Upload as UploadFromSubpath } from 'graphql-upload-ts/upload';
 
 const UploadInput = new GraphQLInputObjectType({
   name: 'UploadInput',
@@ -64,5 +66,8 @@ graphql({
   strictEqual(JSON.stringify(result), '{"data":{"upload":"a.txt:a"}}');
   strictEqual(typeof graphqlUploadExpress({ maxFileSize: 1 }), 'function');
   strictEqual(typeof processRequest, 'function');
+  // Every entry point must share one Upload class, or GraphQLUpload rejects uploads from another entry.
+  strictEqual(UploadFromSubpath, Upload);
+  strictEqual(processRequestFromSubpath, processRequest);
   console.log(`dist consumer (CJS) passed with graphql ${version}`);
 });
