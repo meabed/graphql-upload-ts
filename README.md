@@ -60,7 +60,7 @@ bun add graphql-upload-ts graphql
 
 ### Requirements
 
-- Node.js >= 22 or Bun >= 1.3.13
+- Node.js >= 16 or Bun >= 1.3 (CI runs on Node 22, 24 and 26; GraphQL 17 itself needs Node 22)
 - GraphQL 16 or 17 (both tested in CI; the peer range stays `>=0.13.1`)
 
 ### Build System
@@ -1357,7 +1357,6 @@ Main differences:
 - CommonJS and ESM builds
 - Built-in validation utilities
 - Custom error classes
-- Modern Node.js features (22+)
 
 ### Important Notes
 

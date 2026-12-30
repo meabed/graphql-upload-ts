@@ -37,13 +37,14 @@ permissions:
 
 jobs:
   # Matrix on the currently-supported LTS Node lines:
-  #   - 22 (Maintenance LTS until 2027-04-30) — also the engines.node floor
+  #   - 22 (Maintenance LTS until 2027-04-30)
   #   - 24 (Maintenance LTS until 2028-04-30)
   #   - 26 (Active LTS) — the release pipeline's Node (semantic-release 26 needs >= 26.13)
   #
   # Node 18 (EOL 2025-04-30) and Node 20 (EOL 2026-04-30) are deliberately
   # NOT tested — running on EOL Node is a security liability and surfaces
   # spurious failures from features that have moved on.
+  # The build targets ES2020 and still runs there, so engines.node stays >=16.
   validate:
     name: Validate
     if: github.event.pull_request.draft == false || github.event_name != 'pull_request'
@@ -57,7 +58,7 @@ jobs:
       run-build: true
 
   # The default jobs run the locked graphql 17 devDependency; this one swaps in graphql 16 so both supported majors
-  # stay tested. Node 22 is the engines.node floor.
+  # stay tested.
   validate-graphql-16:
     name: Validate (graphql 16)
     if: github.event.pull_request.draft == false || github.event_name != 'pull_request'
