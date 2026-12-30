@@ -4,6 +4,10 @@ node_modules
 coverage
 .coveralls.yml
 *.swp
+*.tsbuildinfo
 .nyc_output/
 dist
+scripts/dist-consumer/out
+dist-tarball
+release-output.txt
 yarn-error.log

@@ -3,10 +3,10 @@
   "compilerOptions": {
     "incremental": true,
     "outDir": "./dist/",
+    "strict": false,
     "target": "ES6",
     "lib": ["ESNext"],
     "module": "commonjs",
-    "moduleResolution": "node",
     "resolveJsonModule": true,
     "allowJs": true,
     "checkJs": false,
@@ -18,7 +18,6 @@
     "pretty": true,
     "declaration": true,
     "sourceMap": false,
-    "inlineSourceMap": true,
-    "downlevelIteration": true
+    "inlineSourceMap": true
   }
 }

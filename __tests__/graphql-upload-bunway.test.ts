@@ -1,13 +1,8 @@
+import { describe, it } from 'bun:test';
 import { deepStrictEqual, ok, strictEqual } from 'node:assert';
 import FormData from 'form-data';
 import createHttpError from 'http-errors';
-import {
-  type BunRequestLike,
-  type BunResponseLike,
-  graphqlUploadBunway,
-  processRequest,
-  Upload,
-} from '../src';
+import { type BunRequestLike, type BunResponseLike, graphqlUploadBunway, processRequest, Upload } from '../src';
 
 // ---------------------------------------------------------------------------
 // Minimal Bunway-shaped mocks
@@ -76,8 +71,7 @@ describe('graphqlUploadBunway', () => {
         url: 'http://localhost/graphql',
         method: 'POST',
         headers: {
-          get: (name: string) =>
-            name.toLowerCase() === 'content-type' ? 'application/json' : null,
+          get: (name: string) => (name.toLowerCase() === 'content-type' ? 'application/json' : null),
           forEach: () => undefined,
         },
       },
@@ -137,6 +131,25 @@ describe('graphqlUploadBunway', () => {
       chunks.push(chunk as Buffer);
     }
     strictEqual(Buffer.concat(chunks).toString('utf-8'), 'hello bunway');
+  });
+
+  // Bunway awaits the promise a middleware returns and answers with an empty 200 when the middleware returns before
+  // calling `next()`, so the returned promise must settle only after `req.body` is set and `next()` ran.
+  it('returns a promise that settles after `req.body` is set and `next()` is called', async () => {
+    const { headers, body } = buildForm((fd) => {
+      fd.append('operations', JSON.stringify({ query: '{ a }', variables: { file: null } }));
+      fd.append('map', JSON.stringify({ 1: ['variables.file'] }));
+      fd.append('1', 'a', { filename: 'a.txt', contentType: 'text/plain' });
+    });
+    const req = buildBunRequest(headers, body);
+    let nextCalls = 0;
+
+    await graphqlUploadBunway()(req, buildBunResponse(), () => {
+      nextCalls++;
+    });
+
+    strictEqual(nextCalls, 1);
+    strictEqual((req.body as { query: string }).query, '{ a }');
   });
 
   it('delegates to a caller-supplied `processRequest` when provided', async () => {

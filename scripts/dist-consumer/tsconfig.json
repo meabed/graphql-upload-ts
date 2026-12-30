@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "module": "nodenext",
+    "target": "es2022",
+    "strict": true,
+    "skipLibCheck": false,
+    "types": ["node"],
+    "outDir": "out"
+  },
+  "files": ["consumer.mts", "consumer.cts"]
+}

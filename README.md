@@ -34,7 +34,7 @@
 - [Quick Start](#-quick-start)
 - [Complete Examples](#-complete-examples)
   - [Manual Schema Construction](#manual-schema-construction-with-graphqljs)
-  - [Express + Apollo Server](#express--apollo-server-v4)
+  - [Express + Apollo Server](#express--apollo-server)
   - [Koa + Apollo Server](#koa--apollo-server)
   - [Express + GraphQL Yoga](#express--graphql-yoga)
   - [NestJS Integration](#nestjs-integration)
@@ -60,8 +60,8 @@ bun add graphql-upload-ts graphql
 
 ### Requirements
 
-- Node.js >= 16 or Bun >= 1.3.13
-- GraphQL >= 0.13.1
+- Node.js >= 16 or Bun >= 1.3 (CI runs on Node 22, 24 and 26; GraphQL 17 itself needs Node 22)
+- GraphQL 16 or 17 (both tested in CI; the peer range stays `>=0.13.1`)
 
 ### Build System
 
@@ -232,17 +232,17 @@ const schema = new GraphQLSchema({
 
 </details>
 
-### Express + Apollo Server v4
+### Express + Apollo Server
 
 <details>
 <summary>Click to expand example</summary>
 
-Complete setup with Apollo Server v4 and Express:
+Complete setup with Apollo Server 6 and Express 5 (`@as-integrations/express5`):
 
 ```typescript
 import express from 'express';
 import { ApolloServer } from '@apollo/server';
-import { expressMiddleware } from '@apollo/server/express4';
+import { expressMiddleware } from '@as-integrations/express5';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
 import { graphqlUploadExpress, GraphQLUpload } from 'graphql-upload-ts';
 import { createServer } from 'http';
@@ -863,7 +863,7 @@ export class PostResolver {
 import 'reflect-metadata';
 import express from 'express';
 import { ApolloServer } from '@apollo/server';
-import { expressMiddleware } from '@apollo/server/express4';
+import { expressMiddleware } from '@as-integrations/express5';
 import { buildSchema } from 'type-graphql';
 import { graphqlUploadExpress } from 'graphql-upload-ts';
 import { PostResolver } from './resolver';
@@ -1354,10 +1354,9 @@ import { graphqlUploadExpress, GraphQLUpload } from 'graphql-upload-ts';
 
 Main differences:
 - Full TypeScript support with strict types
-- CommonJS build for maximum compatibility
+- CommonJS and ESM builds
 - Built-in validation utilities
 - Custom error classes
-- Modern Node.js features (16+)
 
 ### Important Notes
 
@@ -1404,10 +1403,9 @@ npm run typecheck
 #### Build Configuration
 
 The project uses:
-- **Rollup** - For bundling the TypeScript source into CommonJS format
+- **Rollup + esbuild** - For bundling the TypeScript source into CommonJS and ESM; `tsc` emits the type declarations
 - **Biome** - For linting and formatting (replacing ESLint and Prettier)
-- **Jest** - For coverage-focused Node.js test runs
-- **Bun test** - For native Bun runtime verification
+- **Bun test** - For the test suite
 - **TypeScript** - With strict mode enabled for type safety
 
 ## 📄 License

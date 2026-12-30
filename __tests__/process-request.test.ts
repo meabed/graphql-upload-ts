@@ -1,3 +1,4 @@
+import { describe, it } from 'bun:test';
 import { deepStrictEqual, notStrictEqual, ok, rejects, strictEqual, throws } from 'node:assert';
 import { createServer } from 'node:http';
 import { text } from 'node:stream/consumers';
@@ -78,6 +79,51 @@ describe('processRequest', () => {
       body.append('1', new File(['a'], 'a.txt', { type: 'text/plain' }));
 
       await fetch(`http://localhost:${port}`, { method: 'POST', body });
+
+      if (serverError) throw serverError;
+    } finally {
+      close();
+    }
+  });
+
+  it('`processRequest` with an `application/octet-stream` file part without a file name.', async () => {
+    let serverError: unknown;
+
+    const server = createServer(async (request, response) => {
+      try {
+        const operation = await processRequest(request, response);
+
+        const ops = operation as GraphQLOperation;
+        ok(ops.variables?.file instanceof Upload);
+
+        const upload = await ops.variables?.file.promise;
+
+        strictEqual(upload.filename, '');
+        strictEqual(upload.mimetype, 'application/octet-stream');
+        strictEqual(await text(upload.createReadStream()), 'a');
+      } catch (error) {
+        serverError = error;
+      } finally {
+        response.end();
+      }
+    });
+
+    const { port, close } = await listen(server);
+
+    try {
+      const boundary = 'graphql-upload-ts-boundary';
+      const body = [
+        `--${boundary}\r\nContent-Disposition: form-data; name="operations"\r\n\r\n${JSON.stringify({ variables: { file: null } })}\r\n`,
+        `--${boundary}\r\nContent-Disposition: form-data; name="map"\r\n\r\n${JSON.stringify({ 1: ['variables.file'] })}\r\n`,
+        `--${boundary}\r\nContent-Disposition: form-data; name="1"\r\nContent-Type: application/octet-stream\r\n\r\na\r\n`,
+        `--${boundary}--\r\n`,
+      ].join('');
+
+      await fetch(`http://localhost:${port}`, {
+        method: 'POST',
+        body,
+        headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}` },
+      });
 
       if (serverError) throw serverError;
     } finally {
@@ -226,10 +272,7 @@ describe('processRequest', () => {
     try {
       const body = new FormData();
 
-      body.append(
-        'operations',
-        JSON.stringify([{ variables: { file: null } }, { variables: { file: null } }])
-      );
+      body.append('operations', JSON.stringify([{ variables: { file: null } }, { variables: { file: null } }]));
       body.append('map', JSON.stringify({ 1: ['0.variables.file'], 2: ['1.variables.file'] }));
       body.append('1', new File(['a'], 'a.txt', { type: 'text/plain' }));
       body.append('2', new File(['b'], 'b.txt', { type: 'text/plain' }));
@@ -778,12 +821,7 @@ describe('processRequest', () => {
       formData.append('3', new File(['c'], 'c.txt', { type: 'text/plain' }));
 
       try {
-        await abortingMultipartRequest(
-          `http://localhost:${port}`,
-          formData,
-          abortMarker,
-          requestReceived.promise
-        );
+        await abortingMultipartRequest(`http://localhost:${port}`, formData, abortMarker, requestReceived.promise);
       } catch (_error) {}
 
       await done.promise;
@@ -945,12 +983,7 @@ describe('processRequest', () => {
       formData.append('3', new File(['c'], 'c.txt', { type: 'text/plain' }));
 
       try {
-        await abortingMultipartRequest(
-          `http://localhost:${port}`,
-          formData,
-          abortMarker,
-          requestReceived.promise
-        );
+        await abortingMultipartRequest(`http://localhost:${port}`, formData, abortMarker, requestReceived.promise);
       } catch (_error) {}
 
       await done.promise;
@@ -1040,8 +1073,7 @@ describe('processRequest', () => {
       try {
         await rejects(processRequest(request, response), {
           name: 'BadRequestError',
-          message:
-            'Missing multipart field ‘map’ (https://github.com/jaydenseric/graphql-multipart-request-spec).',
+          message: 'Missing multipart field ‘map’ (https://github.com/jaydenseric/graphql-multipart-request-spec).',
           status: 400,
           expose: true,
         });
