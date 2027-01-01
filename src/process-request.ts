@@ -12,9 +12,7 @@ const replaceNull = (root: unknown, path: string, value: unknown): boolean => {
   const keys = path.split('.');
   const last = keys.pop() as string;
   const own = (object: unknown, key: string): unknown =>
-    typeof object === 'object' && object && Object.hasOwn(object, key)
-      ? (object as Record<string, unknown>)[key]
-      : undefined;
+    typeof object === 'object' && object ? Object.getOwnPropertyDescriptor(object, key)?.value : undefined;
   const parent = keys.reduce(own, root);
   if (own(parent, last) !== null) return false;
   (parent as Record<string, unknown>)[last] = value;
