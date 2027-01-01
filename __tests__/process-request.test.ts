@@ -1443,6 +1443,42 @@ describe('processRequest', () => {
     }
   });
 
+  it('`processRequest` with invalid multipart form field `map` entry array item object path that reaches a prototype.', async () => {
+    let serverError: unknown;
+
+    const server = createServer(async (request, response) => {
+      try {
+        await rejects(processRequest(request, response), {
+          name: 'BadRequestError',
+          message:
+            'Invalid object path for the ‘map’ multipart field entry key ‘1’ array index ‘0’ value ‘__proto__.__proto__’ (https://github.com/jaydenseric/graphql-multipart-request-spec).',
+          status: 400,
+          expose: true,
+        });
+      } catch (error) {
+        serverError = error;
+      } finally {
+        response.end();
+      }
+    });
+
+    const { port, close } = await listen(server);
+
+    try {
+      const body = new FormData();
+
+      body.append('operations', JSON.stringify({ variables: '' }));
+      body.append('map', JSON.stringify({ 1: ['__proto__.__proto__'] }));
+      body.append('1', new File(['a'], 'a.txt', { type: 'text/plain' }));
+
+      await fetch(`http://localhost:${port}`, { method: 'POST', body });
+
+      if (serverError) throw serverError;
+    } finally {
+      close();
+    }
+  });
+
   it('`processRequest` with an unparsable multipart request.', async () => {
     let serverError: unknown;
 
