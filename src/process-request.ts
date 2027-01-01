@@ -1,11 +1,25 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import busboy, { type Busboy } from 'busboy';
 import createError, { type HttpError } from 'http-errors';
-import objectPath from 'object-path';
 import { type ReadStreamOptions, WriteStream } from './fs-capacitor';
 import { ignoreStream } from './ignore-stream';
 import { type FileUpload, Upload } from './upload';
 import { DEFAULT_MAX_FIELD_SIZE, DEFAULT_MAX_FILE_SIZE, DEFAULT_MAX_FILES } from './validation';
+
+// Puts `value` where the client sent `null`, and says whether it did. It follows own properties only,
+// so a path from the request cannot reach a prototype.
+const replaceNull = (root: unknown, path: string, value: unknown): boolean => {
+  const keys = path.split('.');
+  const last = keys.pop() as string;
+  const own = (object: unknown, key: string): unknown =>
+    typeof object === 'object' && object && Object.hasOwn(object, key)
+      ? (object as Record<string, unknown>)[key]
+      : undefined;
+  const parent = keys.reduce(own, root);
+  if (own(parent, last) !== null) return false;
+  (parent as Record<string, unknown>)[last] = value;
+  return true;
+};
 
 export const GRAPHQL_MULTIPART_REQUEST_SPEC_URL =
   'https://github.com/jaydenseric/graphql-multipart-request-spec' as const;
@@ -61,8 +75,6 @@ export async function processRequest<T = GraphQLOperation | GraphQLOperation[]>(
     let exitError: Error | undefined;
 
     let operations: T | undefined;
-
-    let operationsPath: ReturnType<typeof objectPath> | undefined;
 
     let map: Map<string, Upload> | undefined;
 
@@ -135,8 +147,6 @@ export async function processRequest<T = GraphQLOperation | GraphQLOperation[]>(
               )
             );
 
-          operationsPath = objectPath(operations);
-
           break;
         case 'map': {
           if (!operations)
@@ -189,13 +199,7 @@ export async function processRequest<T = GraphQLOperation | GraphQLOperation[]>(
                   )
                 );
 
-              try {
-                if (operationsPath?.get(path) !== null) {
-                  throw new Error('Invalid object path');
-                }
-
-                operationsPath?.set(path, map.get(fieldName));
-              } catch (_error) {
+              if (!replaceNull(operations, path, map.get(fieldName))) {
                 return exit(
                   createError(
                     400,
