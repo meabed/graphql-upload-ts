@@ -8,9 +8,26 @@ multi-ecosystem-groups:
       - dependencies
 
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directories:
       - /
+      - /examples/bunway
+    target-branch: develop
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    patterns:
+      - "*"
+    multi-ecosystem-group: all-dependencies
+    groups:
+      bun-security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
+  - package-ecosystem: npm
+    directories:
       - /examples/apollo
       - /examples/express
     target-branch: develop
